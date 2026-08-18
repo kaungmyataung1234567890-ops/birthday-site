@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@400;600&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Padauk', 'Fredoka', sans-serif;
+        }
+
+        body {
+            background-color: #fce4ec;
+            background-image: radial-gradient(#f8bbd0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pink-title {
+            color: #d81b60;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(216, 27, 96, 0.15);
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+            border: 2px solid #f8bbd0;
+        }
+
+        .front-cake-container {
+            margin: 20px auto;
+            width: 220px;
+            height: 220px;
+            cursor: pointer;
+        }
+
+        .front-cake-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 20px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid #f8bbd0;
+            border-radius: 15px;
+            outline: none;
+            margin: 15px 0;
+            color: #d81b60;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .submit-btn, .back-btn {
+            background: #d81b60;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(216, 27, 96, 0.2);
+        }
+
+        .back-btn {
+            width: auto;
+            padding: 10px 25px;
+            margin-top: 10px;
+        }
+
+        .error-msg {
+            color: #e53935;
+            font-size: 0.95rem;
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .music-bar {
+            background: white;
+            padding: 8px 18px;
+            border-radius: 25px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .gift-btn {
+            background: white;
+            border: 2px solid #f8bbd0;
+            padding: 20px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        .gift-btn:hover {
+            transform: translateY(-3px);
+            border-color: #d81b60;
+        }
+
+        .gift-btn i {
+            font-size: 2.2rem;
+            color: #d81b60;
+            margin-bottom: 10px;
+        }
+
+        .gift-btn div {
+            font-weight: 600;
+            color: #444;
+        }
+
+        .card-content {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .photo-grid-item {
+            height: 140px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #f8bbd0;
+        }
+
+        .photo-grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .wish-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        #hardGameCanvas, #gameCanvas {
+            background: #fff0f5;
+            border: 2px solid #f8bbd0;
+            border-radius: 15px;
+            display: block;
+            margin: 0 auto 15px auto;
+            touch-action: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body onclick="unlockAudioAndStart(event)">
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="app-container">
+        
+        <div class="page active" id="page0">
+            <h1 class="pink-title">Happy Birthday</h1>
+            <div class="front-cake-container">
+                <img src="img5.jpg" alt="Cake" class="front-cake-img">
+            </div>
+            <p style="color: #666; font-size: 0.95rem; margin-top: 15px;">
+                ဖန်သားပြင်ပေါ် နေရာလွတ်ကို တစ်ချက်ထိပါ ✨
+            </p>
+        </div>
+
+        <div class="page" id="pageLock">
+            <h1 class="pink-title">Enter Password 🔐</h1>
+            <div class="card">
+                <p style="color: #666; font-size: 0.95rem; margin-bottom: 10px;">
+                    ဆက်သွားရန် သတ်မှတ်ထားသော Password ထည့်ပါ။
+                </p>
+                <input type="password" id="passInput" class="password-input" placeholder="Password ရိုက်ထည့်ပါ">
+                <button class="submit-btn" onclick="checkPassword()">အတည်ပြုမည်</button>
+                <div id="errorText" class="error-msg">စကားဝက် (Password) မှားယွင်းနေပါသည်! ကျေးဇူးပြု၍ ပြန်ကြိုးစားပါ ❌</div>
+            </div>
+            <button class="back-btn" onclick="showPage('page0')">နောက်သို့</button>
+        </div>
+
+        <div class="page" id="page1">
+            <h1 class="pink-title">Choose Your Gift</h1>
+            <div class="music-bar" onclick="toggleMusic()">
+                <i class="fa-solid fa-music" style="color: #d81b60;"></i>
+                <span id="musicText">Song ပိတ်ရန် နှိပ်ပါ ⏸️</span>
+            </div>
+
+            <div class="btn-grid">
+                <div class="gift-btn" onclick="showPage('page2')">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                    <div>Letter For You</div>
+                </div>
+                <div class="gift-btn" onclick="showPage('page3')">
+                    <i class="fa-solid fa-spa"></i>
+                    <div>Flowers For You</div>
+                </div>
+                <div class="gift-btn" onclick="loadHardGame()">
+                    <i class="fa-solid fa-star"></i>
+                    <div>Best Choice</div>
+                </div>
+                <div class="gift-btn" onclick="loadCakeGame()">
+                    <i class="fa-solid fa-cake-candles"></i>
+                    <div>Best Wishes</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="page2">
+            <h1 class="pink-title">Letter For You 💌</h1>
+            <div class="card-content">
+                <div class="card-img-container" style="width: 100%; height: 250px; border-radius: 15px; overflow: hidden; margin-bottom: 15px; border: 2px solid #f8bbd0;">
+                    <img src="img1.jpg" alt="Letter Image" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <p class="wish-text">
+                    မွေးနေ့မှာ စိတ်၏ချမ်းသာခြင်း၊ ကိုယ်၏ကျန်းမာခြင်းတို့နှင့် ပြည့်စုံပါစေ။ လိုရာဆန္ဒများအားလုံး ပြည့်ဝပြီး ပျော်ရွှင်စရာ နေ့ရက်များ ပိုင်ဆိုင်နိုင်ပါစေ။ 🌸✨
+                </p>
+            </div>
+            <button class="back-btn" onclick="showPage('page1')">ပြန်ထွက်မည်</button>
+        </div>
+
+        <div class="page" id="page3">
+            <h1 class="pink-title">Flowers For You 💐</h1>
+            <div class="card-content">
+                <div class="card-img-container" style="width: 100%; height: 250px; border-radius: 15px; overflow: hidden; margin-bottom: 15px; border: 2px solid #f8bbd0;">
+                    <img src="img2.jpg" alt="Flower Image" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <p class="wish-text">
+                    ပန်းလေးတွေလို အမြဲတမ်း လတ်ဆတ်လန်းဆန်းပြီး ပျော်ရွှင်ပါစေ။ အမြဲတမ်း ပြုံးပြုံးရွှင်ရွှင်နဲ့ လှပတဲ့ဘဝလေးကို ပိုင်ဆိုင်နိုင်ပါစေ။ 🌹✨
+                </p>
+            </div>
+            <button class="back-btn" onclick="showPage('page1')">ပြန်ထွက်မည်</button>
+        </div>
+
+        <div class="page" id="pageHardGame">
+            <h1 class="pink-title" style="font-size: 2rem;">Hard Reflex Game! ⚡</h1>
+            <div class="card" style="padding: 15px;">
+                <p id="hardGameStatus" style="color: #d81b60; font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">
+                    ရွှေ့လျားနေတဲ့ နှလုံးသားကို ၁၀ ချက် အမှန်အကန် နှိပ်ပါ! (ရမှတ်: <span id="hardScore">0</span>/10)
+                </p>
+                <canvas id="hardGameCanvas" width="300" height="250"></canvas>
+            </div>
+            <button class="back-btn" onclick="showPage('page1')">နောက်သို့</button>
+        </div>
+
+        <div class="page" id="pageChoiceMenu">
+            <h1 class="pink-title">Choose Photo Type ✨</h1>
+            <div class="card" style="padding: 30px 20px;">
+                <p style="color: #666; margin-bottom: 25px; font-weight: bold;">
+                    ဂိမ်းကို အောင်မြင်စွာ ကျော်ဖြတ်နိုင်သွားပါပြီ! ကြည့်လိုသည့် ပုံအမျိုးအစားကို ရွေးချယ်ပါ -
+                </p>
+                <button class="submit-btn" onclick="showPage('pageCutePhoto')" style="margin-bottom: 15px; background: #e91e63;">Cute Photo 🌸</button>
+                <button class="submit-btn" onclick="showPage('pageSnapPhoto')" style="background: #ad1457;">Snap Photo 📸</button>
+            </div>
+            <button class="back-btn" onclick="showPage('page1')">နောက်သို့</button>
+        </div>
+
+        <div class="page" id="pageCutePhoto">
+            <h1 class="pink-title">Cute Photos 🌸</h1>
+            <div class="card-content">
+                <div class="photo-grid">
+                    <div class="photo-grid-item"><img src="img13.jpg" alt="Cute 1"></div>
+                    <div class="photo-grid-item"><img src="img4.jpg" alt="Cute 2"></div>
+                    <div class="photo-grid-item"><img src="img6.jpg" alt="Cute 3"></div>
+                    <div class="photo-grid-item"><img src="img7.jpg" alt="Cute 4"></div>
+                </div>
+                <p class="wish-text" style="text-align: center;">
+                    Cute Baby ✨
+                </p>
+            </div>
+            <button class="back-btn" onclick="showPage('pageChoiceMenu')">နောက်သို့ (Choices)</button>
+        </div>
+
+        <div class="page" id="pageSnapPhoto">
+            <h1 class="pink-title">Snap Photos 📸</h1>
+            <div class="card-content">
+                <div class="photo-grid">
+                    <div class="photo-grid-item"><img src="img14.jpg" alt="Snap 1"></div>
+                    <div class="photo-grid-item"><img src="img11.jpg" alt="Snap 2"></div>
+                    <div class="photo-grid-item"><img src="img15.jpg" alt="Snap 3"></div>
+                    <div class="photo-grid-item"><img src="img12.jpg" alt="Snap 4"></div>
+                </div>
+                <p class="wish-text" style="text-align: center;">
+                    Snap better than real life photo 💖✨
+                </p>
+            </div>
+            <button class="back-btn" onclick="showPage('pageChoiceMenu')">နောက်သို့ (Choices)</button>
+        </div>
+
+        <div class="page" id="pageGame">
+            <h1 class="pink-title" style="font-size: 2.2rem;">Catch 5 Cakes! 🎂</h1>
+            <div class="card" style="padding: 15px;">
+                <p id="gameStatus" style="color: #d81b60; font-weight: bold; margin-bottom: 10px;">
+                    ကျလာတဲ့ မွေးနေ့ကိတ် ၅ ခုကို ဖမ်းပါ! (ရမှတ်: <span id="score">0</span>/5)
+                </p>
+                <canvas id="gameCanvas" width="300" height="250"></canvas>
+            </div>
+            <button class="back-btn" onclick="showPage('page1')">နောက်သို့</button>
+        </div>
+
+        <div class="page" id="page5">
+            <h1 class="pink-title">Best Wishes ❤️</h1>
+            <div class="card-content">
+                <div class="card-img-container" style="width: 100%; height: 280px; border-radius: 15px; overflow: hidden; margin-bottom: 15px; border: 2px solid #f8bbd0;">
+                    <img src="img8.jpg" alt="Wish Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+            </div>
+            <button class="submit-btn" onclick="showPage('page6')" style="margin-bottom: 10px;">နောက်ထပ်ကြည့်ရန် 👉</button>
+            <button class="back-btn" onclick="showPage('page1')">ပြန်ထွက်မည်</button>
+        </div>
+
+        <div class="page" id="page6">
+            <h1 class="pink-title">Happy Birthday! 🎂</h1>
+            <div class="card-content">
+                <p class="wish-text" style="text-align: center; font-size: 1.1rem; color: #d81b60; font-weight: bold; line-height: 1.8;">
+                    မွေးနေ့မှစ၍ နောင်လာမည့် နှစ်တွေမှာ အရာရာအဆင်ပြေပြီး ပျော်ရွှင်စရာတွေနဲ့ ပြည့်နှက်နေတဲ့ ဘဝကို ပိုင်ဆိုင်နိုင်ပါစေရှင်။ လိုရာဆန္ဒတွေအားလုံး တစ်လုံးမကျန် တကယ်တမ်း ပြည့်ဝပါစေလို့ ဆုတောင်းပေးလိုက်ပါတယ်! ✨🎉
+                </p>
+            </div>
+            <button class="back-btn" onclick="showPage('page5')">နောက်သို့</button>
+        </div>
+
+    </div>
+
+    <script>
+        var audioStarted = false;
+
+        function unlockAudioAndStart(event) {
+            var page0 = document.getElementById("page0");
+            if (page0.classList.contains("active")) {
+                var music = document.getElementById("bgMusic");
+                if (!audioStarted) {
+                    music.play().then(() => { audioStarted = true; }).catch(e => {});
+                }
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                setTimeout(function() { showPage('pageLock'); }, 300);
+            }
+        }
+
+        function checkPassword() {
+            var inputVal = document.getElementById("passInput").value;
+            var errorText = document.getElementById("errorText");
+
+            if (inputVal === "2182005") {
+                errorText.style.display = "none";
+                document.getElementById("passInput").value = "";
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                setTimeout(function() { showPage('page1'); }, 400);
+            } else {
+                errorText.style.display = "block";
+            }
+        }
+
+        function showPage(pageId) {
+            var pages = document.querySelectorAll('.page');
+            pages.forEach(function(page) { page.classList.remove('active'); });
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+            
+            if(pageId !== 'pageGame') {
+                cakeGameRunning = false;
+            }
+            if(pageId !== 'pageHardGame') {
+                hardGameRunning = false;
+            }
+        }
+
+        function toggleMusic() {
+            var music = document.getElementById("bgMusic");
+            var musicText = document.getElementById("musicText");
+            if (music.paused) {
+                music.play();
+                musicText.innerText = "Song ပိတ်ရန် နှိပ်ပါ ⏸️";
+            } else {
+                music.pause();
+                musicText.innerText = "Song ဖွင့်ရန် နှိပ်ပါ 🎵";
+            }
+        }
+
+        // --- Hard Reflex Game Script ---
+        var hardCanvas = document.getElementById("hardGameCanvas");
+        var hardCtx = hardCanvas.getContext("2d");
+        var hardScore = 0;
+        var hardGameRunning = false;
+        var target = { x: 50, y: 50, radius: 25, vx: 3, vy: 2 };
+
+        function loadHardGame() {
+            showPage('pageHardGame');
+            initHardGame();
+        }
+
+        function initHardGame() {
+            hardScore = 0;
+            document.getElementById("hardScore").innerText = hardScore;
+            target.x = Math.random() * (hardCanvas.width - 60) + 30;
+            target.y = Math.random() * (hardCanvas.height - 60) + 30;
+            target.vx = (Math.random() > 0.5 ? 4 : -4);
+            target.vy = (Math.random() > 0.5 ? 4 : -4);
+            hardGameRunning = true;
+            loopHardGame();
+        }
+
+        hardCanvas.addEventListener("pointerdown", function(e) {
+            if (!hardGameRunning) return;
+            var rect = hardCanvas.getBoundingClientRect();
+            var clickX = e.clientX - rect.left;
+            var clickY = e.clientY - rect.top;
+
+            var dist = Math.hypot(clickX - target.x, clickY - target.y);
+            if (dist <= target.radius + 10) {
+                hardScore++;
+                document.getElementById("hardScore").innerText = hardScore;
+                target.vx *= 1.15;
+                target.vy *= 1.15;
+                target.x = Math.random() * (hardCanvas.width - 60) + 30;
+                target.y = Math.random() * (hardCanvas.height - 60) + 30;
+            }
+        });
+
+        function loopHardGame() {
+            if (!hardGameRunning) return;
+
+            hardCtx.clearRect(0, 0, hardCanvas.width, hardCanvas.height);
+
+            target.x += target.vx;
+            target.y += target.vy;
+
+            if (target.x - target.radius < 0 || target.x + target.radius > hardCanvas.width) target.vx *= -1;
+            if (target.y - target.radius < 0 || target.y + target.radius > hardCanvas.height) target.vy *= -1;
+
+            hardCtx.fillStyle = "#ff1744";
+            hardCtx.beginPath();
+            hardCtx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
+            hardCtx.fill();
+            
+            hardCtx.fillStyle = "#ffffff";
+            hardCtx.font = "20px Arial";
+            hardCtx.textAlign = "center";
+            hardCtx.textBaseline = "middle";
+            hardCtx.fillText("🎯", target.x, target.y);
+
+            if (hardScore >= 10) {
+                hardGameRunning = false;
+                confetti({ particleCount: 180, spread: 100, origin: { y: 0.5 } });
+                setTimeout(function() {
+                    showPage('pageChoiceMenu');
+                }, 600);
+                return;
+            }
+
+            requestAnimationFrame(loopHardGame);
+        }
+
+        // --- Cake Catch Game Script ---
+        var canvas = document.getElementById("gameCanvas");
+        var ctx = canvas.getContext("2d");
+        var cakeScore = 0;
+        var cakeGameRunning = false;
+        var cakeItem = { x: 150, y: 0, speed: 2 };
+        var basket = { x: 135, y: 220, width: 80, height: 25 };
+
+        function loadCakeGame() {
+            showPage('pageGame');
+            initCakeGame();
+        }
+
+        function initCakeGame() {
+            cakeScore = 0;
+            document.getElementById("score").innerText = cakeScore;
+            document.getElementById("gameStatus").innerHTML = 'ကျလာတဲ့ မွေးနေ့ကိတ် ၅ ခုကို ဖမ်းပါ! (ရမှတ်: <span id="score">0</span>/5)';
+            cakeItem.y = 0;
+            cakeItem.x = Math.random() * (canvas.width - 40) + 20;
+            cakeGameRunning = true;
+            loopCakeGame();
+        }
+
+        canvas.addEventListener("mousemove", function(e) {
+            var rect = canvas.getBoundingClientRect();
+            basket.x = e.clientX - rect.left - basket.width / 2;
+        });
+
+        canvas.addEventListener("touchmove", function(e) {
+            var rect = canvas.getBoundingClientRect();
+            basket.x = e.touches[0].clientX - rect.left - basket.width / 2;
+            e.preventDefault();
+        }, { passive: false });
+
+        function loopCakeGame() {
+            if (!cakeGameRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#d81b60";
+            ctx.beginPath();
+            ctx.roundRect(basket.x, basket.y, basket.width, basket.height, 10);
+            ctx.fill();
+
+            ctx.font = "26px Arial";
+            ctx.fillText("🎂", cakeItem.x, cakeItem.y);
+
+            cakeItem.y += cakeItem.speed;
+
+            if (cakeItem.y >= basket.y && cakeItem.y <= basket.y + basket.height &&
+                cakeItem.x >= basket.x - 15 && cakeItem.x <= basket.x + basket.width) {
+                cakeScore++;
+                document.getElementById("score").innerText = cakeScore;
+                cakeItem.y = 0;
+                cakeItem.x = Math.random() * (canvas.width - 40) + 20;
+                cakeItem.speed += 0.3;
+            }
+
+            if (cakeItem.y > canvas.height) {
+                cakeItem.y = 0;
+                cakeItem.x = Math.random() * (canvas.width - 40) + 20;
+            }
+
+            if (cakeScore >= 5) {
+                cakeGameRunning = false;
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
+                setTimeout(function() {
+                    showPage('page5');
+                }, 600);
+                return;
+            }
+
+            requestAnimationFrame(loopCakeGame);
+        }
+    </script>
+</body>
+</html>
